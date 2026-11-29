@@ -1370,7 +1370,6 @@
         body += `
 </div>
 <div class="eg-actions">
- <button data-action="export">JSON-Backup</button>
  <button data-action="reset">Alle Aufträge zurücksetzen</button>
 </div>`;
 
