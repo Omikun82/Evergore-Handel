@@ -1,15 +1,12 @@
 // ==UserScript==
 // @name         Evergore - Auftragsbuch (Multiuser tauglich)
 // @namespace    https://evergore.de/
-// @version      1.3
+// @version      1.4
 // @description  Rein lesende Auftrags- und Rezeptverwaltung für Evergore mit Zutatenverwaltung.
 // @author       Omikun & ChatGPT
-// @match        https://evergore.de/zwischenwelt?page=craft*
-// @match        https://evergore.de/zwischenwelt?page=bank*
-// @match        https://evergore.de/zwischenwelt?page=market*
-// @match        https://evergore.de/myrgath?page=craft*
-// @match        https://evergore.de/myrgath?page=bank*
-// @match        https://evergore.de/myrgath?page=market*
+// @match        https://evergore.de/*?page=craft*
+// @match        https://evergore.de/*?page=bank*
+// @match        https://evergore.de/*?page=market*
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_deleteValue
@@ -22,7 +19,7 @@
 (() => {
     'use strict';
 
-    const VERSION = '1.3';
+    const VERSION = '1.4';
     const PREFIX = 'eg_auftragsbuch_v01_';
 
     // GitHub-Updateprüfung: Es wird ausschließlich @version ausgelesen.
@@ -299,8 +296,7 @@
             orders: state.orders
         });
     }
-
-    // ------------------------------------------------------------
+        // ------------------------------------------------------------
     // ZUTATENSTATUS
     // ------------------------------------------------------------
 
@@ -390,43 +386,32 @@
                 const cells = [...row.children].filter(el =>
                     /^(TD|TH)$/i.test(el.tagName)
                 );
-
                 if (cells.length < 2) continue;
 
-                const rowText = clean(row.innerText || row.textContent);
-                if (!rowText) continue;
+                const cellText = cells.map(cell =>
+                    String(cell.innerText || cell.textContent || '').trim()
+                );
+                const joined = cellText.join('\n');
+                if (!/Zutaten/i.test(joined) || !/Gebäude\s*:/i.test(joined) ||
+                    !/Dauer\s*:/i.test(joined)) continue;
 
-                const nameCell = cells.find(cell => {
-                    const text = clean(cell.innerText || cell.textContent);
-                    return /^\s*[\d.,]+\s+\S/.test(text);
-                });
+                // In der aktuellen Evergore-Tabelle stehen Anzahl und Bauplan
+                // in getrennten Spalten. Eine leere Anzahl bedeutet einen Plan.
+                const countText = clean(cellText[0]);
+                const countMatch = countText.match(/^([\d.,]+)/);
+                const blueprintCount = countMatch
+                    ? Math.max(1, parseGermanNumber(countMatch[1]))
+                    : 1;
 
-                if (!nameCell) continue;
+                const nameCellText = clean(cellText[1]);
+                const nameLine = nameCellText.split(/\n/).map(clean).find(Boolean) || '';
+                const durabilityMatch = nameLine.match(/\((\d+)\s*\/\s*(\d+)\)\s*$/);
+                const productName = getShortRecipeName(
+                    nameLine.replace(/\s*\(\d+\s*\/\s*\d+\)\s*$/, '')
+                );
+                if (!productName) continue;
 
-                const nameCellText = clean(nameCell.innerText || nameCell.textContent);
-                const outputMatch = nameCellText.match(/^\s*([\d.,]+)\s+(.+)$/);
-
-                if (!outputMatch) continue;
-
-                const yieldAmount = parseGermanNumber(outputMatch[1]);
-                const productName = getShortRecipeName(outputMatch[2]);
-
-                if (!productName || yieldAmount <= 0) continue;
-
-                const joined = cells
-                    .map(cell => cell.innerText || cell.textContent)
-                    .join('\n');
-
-                const hasRecipeClues =
-                    /Handwerkspunkte|Zutaten|Gebäude\s*:|Dauer\s*:|Bauplan|⚒/i.test(joined);
-
-                if (!hasRecipeClues) continue;
-
-                const lines = joined
-                    .split(/\n/)
-                    .map(clean)
-                    .filter(Boolean);
-
+                const lines = joined.split(/\n/).map(clean).filter(Boolean);
                 const ingredients = [];
                 let inIngredients = false;
 
@@ -435,23 +420,17 @@
                         inIngredients = true;
                         continue;
                     }
-
                     if (/^(Gebäude|Dauer|Handwerkspunkte)\s*:/i.test(line)) {
                         inIngredients = false;
                     }
-
                     if (!inIngredients) continue;
 
                     const match = line.match(/^([\d.,]+)\s+(.+)$/);
                     if (match) {
                         const amount = parseGermanNumber(match[1]);
                         const ingredientName = clean(match[2]);
-
                         if (amount > 0 && ingredientName) {
-                            ingredients.push({
-                                name: ingredientName,
-                                amount
-                            });
+                            ingredients.push({ name: ingredientName, amount });
                         }
                     }
                 }
@@ -463,18 +442,11 @@
                 const skills = [];
                 for (const line of lines) {
                     if (!line.includes('⚒')) continue;
-
-                    const parts = line.split('⚒')
-                        .map(clean)
-                        .filter(Boolean);
-
-                    for (const part of parts) {
-                        if (
-                            part.length < 2 ||
-                            /Handwerkspunkte|Zutaten|Gebäude|Dauer/i.test(part)
-                        ) continue;
-
-                        skills.push(part);
+                    for (const part of line.split('⚒').map(clean).filter(Boolean)) {
+                        if (part.length >= 2 &&
+                            !/Handwerkspunkte|Zutaten|Gebäude|Dauer/i.test(part)) {
+                            skills.push(part);
+                        }
                     }
                 }
 
@@ -482,17 +454,21 @@
                     id: id(),
                     type: 'handwerk',
                     name: productName,
-                    yieldAmount,
+                    // Ein Herstellungslauf ergibt bei dieser Tabellenform einen Artikel.
+                    yieldAmount: 1,
+                    blueprintCount,
                     skills: [...new Set(skills)],
                     handwerkspunkte: safeText(pointsMatch?.[1] || ''),
                     ingredients,
                     building: safeText(buildingMatch?.[1] || ''),
                     duration: safeText(durationMatch?.[1] || ''),
                     durationMinutes: parseDurationMinutes(durationMatch?.[1] || ''),
-                    durability: null,
+                    durability: durabilityMatch
+                        ? `${durabilityMatch[1]} / ${durabilityMatch[2]}`
+                        : null,
                     customer: '',
                     priceSuggested: '',
-                    sourceText: safeText(rowText),
+                    sourceText: safeText(joined),
                     capturedAt: new Date().toISOString()
                 };
 
@@ -500,11 +476,9 @@
                     existing.type === recipe.type &&
                     existing.name.toLowerCase() === recipe.name.toLowerCase()
                 );
-
                 if (!duplicate) found.push(recipe);
             }
         }
-
         return found;
     }
 
@@ -622,8 +596,7 @@
         const durability = durabilityMatch
             ? Number(durabilityMatch[1])
             : 100 + (25 * durabilityLevel);
-
-        const buildingMatch = valuesText.match(/Gebäude\s*:\s*([^\n]+)/i);
+                const buildingMatch = valuesText.match(/Gebäude\s*:\s*([^\n]+)/i);
         const priceMatch = valuesText.match(/Unverbindlicher Preis\s*:\s*([\d.,]+)\s*Gold/i);
         const customerMatch = valuesText.match(/Hergestellt für\s+([^\n]+)/i);
 
@@ -669,7 +642,16 @@
     // ------------------------------------------------------------
 
     function extractResources() {
-        return RESOURCE_NAMES.slice();
+        const form = document.querySelector(
+            '#CONT_BODY[data-page="craft_resources"] form, #CONT_BODY form'
+        );
+        if (!form) return [];
+
+        const names = [...form.querySelectorAll('td.LT')]
+            .map(cell => clean(cell.innerText || cell.textContent))
+            .filter(name => name && !/^Zufall$/i.test(name));
+
+        return [...new Set(names)];
     }
 
     // ------------------------------------------------------------
@@ -914,8 +896,7 @@
                 });
             }
         }
-
-        let html = `
+                let html = `
 <div class="eg-section">
  <div class="eg-section-title">Zutaten – Gesamtbedarf</div>
  <div class="eg-muted">
@@ -1214,7 +1195,7 @@
         html += `
  <div class="eg-actions">
   <button data-action="status" data-id="${order.id}">
-   ${order.status === 'Erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren'}
+     ${order.status === 'Erledigt' ? 'Wieder öffnen' : 'Als erledigt markieren'}
   </button>
   <button data-action="delete" data-id="${order.id}">Löschen</button>
  </div>
@@ -1296,7 +1277,7 @@
                     `<option value="${recipe.id}" ${recipe.id === state.selectedRecipeId ? 'selected' : ''}>
                      ${escapeHTML(recipe.name)}${recipe.type === 'bausatz'
                          ? ` (Bausatz · Haltbarkeit ${escapeHTML(recipe.durability ?? '–')})`
-                         : ` (${formatNumber(recipe.yieldAmount)} je Bauplan)`}
+                         : ` (${formatNumber(recipe.yieldAmount)} je Bauplan · ${formatNumber(recipe.blueprintCount || 1)} verfügbar)`}
                     </option>`
                 ).join('');
 
@@ -1581,8 +1562,7 @@
             });
         });
     }
-
-    // ------------------------------------------------------------
+        // ------------------------------------------------------------
     // AUFTRAG ANLEGEN
     // ------------------------------------------------------------
 
@@ -1608,7 +1588,7 @@
             const resource = root.querySelector('#eg-resource')?.value ||
                 state.selectedResource;
 
-            if (!RESOURCE_NAMES.includes(resource)) {
+            if (!state.resources.includes(resource)) {
                 alert('Bitte einen gültigen Rohstoff auswählen.');
                 return;
             }
@@ -1773,7 +1753,13 @@
         }
 
         if (IS_CRAFT) {
-            state.resources = extractResources();
+            const detectedResources = extractResources();
+            if (detectedResources.length) {
+                state.resources = detectedResources;
+                if (!state.resources.includes(state.selectedResource)) {
+                    state.selectedResource = state.resources[0];
+                }
+            }
             state.recipes = extractRecipes();
 
             if (state.recipes.length) {
