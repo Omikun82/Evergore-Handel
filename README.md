@@ -20,11 +20,11 @@ Scripts getestet auf Tampermonkey, Projekte rund um Browsergame Evergore.de
           - eigener Name Fett</br>
           - kleiner Counter eingelesener Kämpfe
 </br></br>
- - kleines Auftragsbuchs
-       - Aufträge aus der Handwerksseite aus anlegen und wenn gewünscht mit Name und ausgehandelten Preis versehen
-       - Aufträge als erledigt makieren oder Löschen
-       - auf der Bankseite kann man material des auftrags als vorhanden makieren (auch gesamt)
-       - auf der Marktseite wird alles noch nötige material angezeigt, und kann wenn gewünscht  aufgeklappt werden das man sieht für welche aufträge noch was fehlt.
-       - Updatecheck
-       - auf alten Welten nutzbar
+ - kleines Auftragsbuchs </br>
+       - Aufträge aus der Handwerksseite aus anlegen und wenn gewünscht mit Name und ausgehandelten Preis versehen </br>
+       - Aufträge als erledigt makieren oder Löschen </br>
+       - auf der Bankseite kann man material des auftrags als vorhanden makieren (auch gesamt) </br>
+       - auf der Marktseite wird alles noch nötige material angezeigt, und kann wenn gewünscht  aufgeklappt werden das man sieht für welche aufträge noch was fehlt. </br>
+       - Updatecheck </br>
+       - auf alten Welten nutzbar </br>
 viel spass beim Testen und nutzen.
