@@ -19,3 +19,12 @@ Scripts getestet auf Tampermonkey, Projekte rund um Browsergame Evergore.de
 - Battle overview = simble erfassung der Jagdwerte also Loot in Gold und EXP </br>
           - eigener Name Fett</br>
           - kleiner Counter eingelesener Kämpfe
+</br></br>
+ - kleines Auftragsbuchs
+       - Aufträge aus der Handwerksseite aus anlegen und wenn gewünscht mit Name und ausgehandelten Preis versehen
+       - Aufträge als erledigt makieren oder Löschen
+       - auf der Bankseite kann man material des auftrags als vorhanden makieren (auch gesamt)
+       - auf der Marktseite wird alles noch nötige material angezeigt, und kann wenn gewünscht  aufgeklappt werden das man sieht für welche aufträge noch was fehlt.
+       - Updatecheck
+       - auf alten Welten nutzbar
+viel spass beim Testen und nutzen.
