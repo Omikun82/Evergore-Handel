@@ -3,8 +3,8 @@
 // @namespace    http://tampermonkey.net/
 // @version      0.2
 // @description  Erstellt Verkaufsblöcke aus den Marktitems (max 50k Gold) auf Evergore.de Marktseite
-// @author       Vestri with KI
-// @match        https://evergore.de/lenoran?page=market_sell
+// @author       Omikun with KI
+// @match        https://evergore.de/zwischenwelt?page=market_sell
 // @grant        none
 // ==/UserScript==
 
