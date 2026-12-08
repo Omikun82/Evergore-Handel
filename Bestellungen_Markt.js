@@ -3,7 +3,7 @@
 // @namespace    https://evergore.de/
 // @version      1.2
 // @description  Markt-Bestellhelfer: liest Angebote ein und zeigt Blockempfehlungen (max. 50k Gold pro Block, mit persistenter Ausblendung)
-// @author       Vestri with KI
+// @author       Omikun with KI
 // @match        https://evergore.de/lenoran?page=market_all_articles&selection=30
 // @match        https://evergore.de/lenoran?page=market_booth*
 // @grant        none
