@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Evergore - Auftragsbuch (Multiuser tauglich)
 // @namespace    https://evergore.de/
-// @version      1.4
+// @version      1.5
 // @description  Rein lesende Auftrags- und Rezeptverwaltung für Evergore mit Zutatenverwaltung.
 // @author       Omikun & ChatGPT
 // @match        https://evergore.de/*?page=craft*
@@ -19,7 +19,7 @@
 (() => {
     'use strict';
 
-    const VERSION = '1.4';
+    const VERSION = '1.5';
     const PREFIX = 'eg_auftragsbuch_v01_';
 
     // GitHub-Updateprüfung: Es wird ausschließlich @version ausgelesen.
@@ -258,7 +258,7 @@
         },
 
         expandedOrder: null,
-        minimized: false
+        minimized: true
     };
 
     const id = () => 'r_' + Math.random().toString(36).slice(2, 11);
