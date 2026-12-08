@@ -4,8 +4,8 @@
 // @version      1.2
 // @description  Loggt Handelsmeldungen (Preisaufschlag, Rabatt, Unbeeindruckt) inkl. Volumen je Benutzer in CSV + Tagesstatistik
 // @author       Omikun mit KI
-// @match        https://evergore.de/lenoran?page=market_sell*
-// @match        https://evergore.de/lenoran?page=market_booth*
+// @match        https://evergore.de/zwischenwelt?page=market_sell*
+// @match        https://evergore.de/zwischenwelt?page=market_booth*
 // @grant        none
 // ==/UserScript==
 
