@@ -3,6 +3,7 @@
 // @namespace    https://tampermonkey.net/
 // @version      1.2
 // @description  Kumulative Anzeige von Loot-Wert und EXP aus Battle-Reports
+// @author       Omikun with KI
 // @match        https://*.evergore.de/*
 // @grant        none
 // ==/UserScript==
