@@ -3,7 +3,7 @@
 // @namespace    http://tampermonkey.net/
 // @version      1.0
 // @description  Saubere Multi-Page-Bestelllogik mit Soll/Ist-Abgleich, NULL-Markierung, Blockbildung und Overlay.
-// @author       Vestri mit KI
+// @author       Omikun mit KI
 // @match        https://evergore.de/lenoran?page=stock_out*
 // @match        https://evergore.de/lenoran?page=market_booth*
 // @grant        GM_setValue
