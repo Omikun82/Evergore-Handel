@@ -3,7 +3,7 @@
 // @namespace    http://tampermonkey.net/
 // @version      1.2
 // @description  Loggt Handelsmeldungen (Preisaufschlag, Rabatt, Unbeeindruckt) inkl. Volumen je Benutzer in CSV + Tagesstatistik
-// @author       Vestri mit KI
+// @author       Omikun mit KI
 // @match        https://evergore.de/lenoran?page=market_sell*
 // @match        https://evergore.de/lenoran?page=market_booth*
 // @grant        none
